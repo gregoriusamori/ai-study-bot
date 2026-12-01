@@ -93,22 +93,36 @@ async function callWorkersAI(env, messages) {
     throw new Error("Cloudflare Workers AI binding tidak tersedia");
   }
 
-  const fallbackModel = env.FALLBACK_MODEL || "@cf/meta/llama-3.1-8b-instruct";
-  const result = await env.AI.run(fallbackModel, {
-    messages,
-    max_tokens: 1024
-  });
+  const candidateModels = [
+    env.FALLBACK_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast",
+    "@cf/meta/llama-3.1-8b-instruct-fast",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/meta/llama-4-scout-17b-16e-instruct"
+  ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
-  const reply = result?.response || result?.choices?.[0]?.message?.content;
-  if (!reply) {
-    throw new Error("Respons Workers AI kosong");
+  let lastError = null;
+
+  for (const fallbackModel of candidateModels) {
+    try {
+      const result = await env.AI.run(fallbackModel, {
+        messages,
+        max_tokens: 1024
+      });
+
+      const reply = result?.response || result?.choices?.[0]?.message?.content;
+      if (reply) {
+        return {
+          reply: reply.trim(),
+          provider: "Cloudflare Workers AI (Fallback)",
+          model: fallbackModel
+        };
+      }
+    } catch (err) {
+      lastError = err;
+    }
   }
 
-  return {
-    reply: reply.trim(),
-    provider: "Cloudflare Workers AI (Fallback)",
-    model: fallbackModel
-  };
+  throw new Error(lastError?.message || "Semua model Workers AI fallback gagal");
 }
 
 export default {
