@@ -1,0 +1,14 @@
+{
+  "name": "ai-study-bot",
+  "version": "1.0.0",
+  "description": "Web Chatbot AI Asisten Belajar & Pembuat Kuis Otomatis berbasis Cloudflare Workers dan 9Router",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

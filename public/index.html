@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBot AI — Asisten Belajar &amp; Pembuat Kuis Otomatis</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SB</div>
+        <div>
+          <h1>StudyBot AI</h1>
+          <p class="subtitle">Asisten Belajar &amp; Pembuat Kuis Otomatis • Cloudflare Workers + 9Router</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill" title="Status koneksi backend cloud">
+        <span class="dot"></span>
+        <span id="statusText">Memeriksa cloud...</span>
+      </div>
+    </header>
+
+    <section class="mode-bar" aria-label="Pilih mode belajar">
+      <button class="mode-btn active" data-mode="tanya">Tanya Materi</button>
+      <button class="mode-btn" data-mode="ringkas">Ringkas Materi</button>
+      <button class="mode-btn" data-mode="kuis">Buat Kuis (5 Soal)</button>
+      <button class="clear-btn" id="clearBtn" title="Hapus riwayat percakapan">Reset Chat</button>
+    </section>
+
+    <main class="chat-container" id="chatContainer">
+      <div class="welcome-card" id="welcomeCard">
+        <h2>Halo! Mau belajar apa hari ini?</h2>
+        <p>Pilih mode di atas, lalu ketik pertanyaan atau tempel catatan kuliahmu. Setiap jawaban akan menampilkan <strong>provider AI</strong> dan <strong>response time (ms)</strong> untuk keperluan pengujian sistem.</p>
+        <div class="sample-grid">
+          <button class="sample-chip" data-mode="tanya" data-prompt="Jelaskan perbedaan IaaS, PaaS, dan SaaS dalam Cloud Computing beserta contohnya.">
+            Perbedaan IaaS, PaaS, dan SaaS
+          </button>
+          <button class="sample-chip" data-mode="ringkas" data-prompt="Ringkas materi ini: Cloud computing adalah model penyediaan sumber daya komputasi seperti server, penyimpanan, basis data, jaringan, dan perangkat lunak melalui internet dengan karakteristik on-demand self-service, broad network access, resource pooling, rapid elasticity, dan measured service.">
+            Ringkas 5 Karakteristik Cloud
+          </button>
+          <button class="sample-chip" data-mode="kuis" data-prompt="Buatkan kuis tentang konsep dasar Cloud Computing, Virtualisasi, dan Serverless.">
+            Buat Kuis Cloud Computing
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <textarea
+          id="messageInput"
+          rows="2"
+          placeholder="Ketik pertanyaan atau tempel materi kuliah di sini... (Enter untuk kirim, Shift+Enter baris baru)"
+          required
+        ></textarea>
+        <button type="submit" id="sendBtn">Kirim</button>
+      </form>
+      <div class="metrics-bar">
+        <span>Mode aktif: <strong id="activeModeLabel">Tanya Materi</strong></span>
+        <span id="avgLatencyLabel">Rata-rata Response Time: -</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
