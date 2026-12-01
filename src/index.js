@@ -94,10 +94,11 @@ async function callWorkersAI(env, messages) {
   }
 
   const candidateModels = [
-    env.FALLBACK_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast",
-    "@cf/meta/llama-3.1-8b-instruct-fast",
+    env.FALLBACK_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "@cf/meta/llama-4-scout-17b-16e-instruct"
+    "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "@cf/meta/llama-3.1-8b-instruct-fast",
+    "@cf/meta/llama-3.2-3b-instruct"
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   let lastError = null;

@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ai-study-bot",
+  "name": "ai-study-bott",
   "main": "src/index.js",
   "compatibility_date": "2026-01-01",
   "assets": {
@@ -12,6 +12,6 @@
   },
   "vars": {
     "ROUTER_MODEL": "auto",
-    "FALLBACK_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast"
+    "FALLBACK_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
 }
