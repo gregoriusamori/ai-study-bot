@@ -1,87 +1,73 @@
-# StudyBot AI — Asisten Belajar & Pembuat Kuis Otomatis
+# StudyBot AI v2.0 — Platform Belajar Cerdas & Evaluasi Mandiri Berbasis Edge Cloud
 
-Aplikasi Web Chatbot AI berbasis Cloud Computing yang berjalan di **Cloudflare Workers** dan terhubung ke **9Router** (OpenAI-compatible AI API Router) dengan **auto-fallback ke Cloudflare Workers AI**.
+Aplikasi Web AI pembelajaran interaktif berbasis *Serverless Edge Computing* yang berjalan di **Cloudflare Workers**, terintegrasi dengan **9Router** (*OpenAI-compatible AI API Gateway*) dan mekanisme **Multi-Model Auto-Fallback Cloudflare Workers AI**.
 
-Dibuat untuk Tugas Besar Mata Kuliah **Cloud Computing (UNISM.SI011)** — Program Studi Sistem Informasi, Universitas Sari Mulia.
+- **URL Aplikasi Aktif (Cloud):** https://ai-study-bott.gregorius-amori.workers.dev
+- **Mata Kuliah:** Cloud Computing (`UNISM.SI011`) — Program Studi Sistem Informasi, Universitas Sari Mulia
 
-## Fitur Utama
-1. **Tanya Materi**: Menjawab pertanyaan konsep perkuliahan secara terstruktur.
-2. **Ringkas Materi**: Meringkas catatan/artikel kuliah menjadi ringkasan singkat, poin penting, dan istilah kunci.
-3. **Buat Kuis (5 Soal)**: Menghasilkan 5 soal pilihan ganda beserta kunci jawaban & pembahasan otomatis.
-4. **Auto-Fallback Cloud**: Menggunakan **9Router** sebagai router AI utama dan otomatis beralih ke **Cloudflare Workers AI** bila 9Router sedang tidak terjangkau.
-5. **Pengukur Response Time**: Menampilkan waktu respons (`ms`) pada tiap balasan serta rata-rata latensi secara real-time untuk mendukung pengujian sistem.
+---
+
+## Fitur Utama (v2.0)
+1. **5 Mode Pembelajaran Akademik:**
+   - **💬 Tanya Materi:** Penjelasan konsep terstruktur dengan format Markdown rapi.
+   - **📝 Ringkas Materi:** Ringkasan eksekutif, poin utama, glosarium istilah kunci, dan kesimpulan cepat.
+   - **🎯 Kuis Interaktif (Klik & Skor Otomatis):** Menghasilkan 5 soal pilihan ganda interaktif dengan pengecekan jawaban instan (hijau/merah), skor nilai (0–100), dan pembahasan per soal.
+   - **🃏 Flashcard Hafalan (Flip Card):** Menghasilkan 6 kartu konsep bolak-balik untuk menghafal definisi penting.
+   - **🔍 Bedah Studi Kasus / Kode:** Analisis masalah sistem informasi, solusi arsitektur cloud, dan evaluasi risiko.
+2. **Pemilih Kedalaman & Multi-Model Cloud:**
+   - Pilihan tingkat kedalaman (*Dasar*, *Mahasiswa*, *Mendalam/Riset*).
+   - Pilihan routing model cloud (`Auto: 9Router → Fallback`, `Llama 3.3 70B FP8 Fast`, `Llama 4 Scout 17B MoE`, `Llama 3.1 8B Fast`) untuk eksperimen perbandingan performa model.
+3. **Impor File Materi & Ekspor Catatan Belajar:**
+   - Unggah file materi (`.txt`, `.md`, kode sumber) langsung ke kotak input dan unduh hasil sesi belajar sebagai file `.md`.
+4. **Panel Cloud Telemetry & Benchmark Otomatis:**
+   - Mencatat lokasi *Edge Data Center* Cloudflare (`colo`, misal `SIN`/`CGK`), protokol TLS, estimasi token, status *failover*, serta *Response Time (`ms`)*.
+   - Dilengkapi tombol **Uji Otomatis (3 Mode)** dan **Ekspor Tabel Pengujian (`.CSV`)** untuk mendukung analisis ilmiah jurnal.
+
+---
 
 ## Arsitektur Cloud
 
 ```text
-User (Browser)
-   │  HTTPS
+User (Browser Desktop / Mobile)
+   │  HTTPS (TLS 1.3 Anycast)
    ▼
-Cloudflare Edge Network (Workers + Static Assets)
-   ├── GET /              → UI Web Chatbot (public/)
-   ├── GET /api/health    → Monitoring & Health Check
-   └── POST /api/chat     → Worker Backend (src/index.js)
+Cloudflare Global Edge Network (Workers + Static Assets)
+   ├── GET /              → Interactive Web App v2.0 (public/)
+   ├── GET /api/health    → Health Check + Edge PoP Info (colo, TLS)
+   └── POST /api/chat     → AI Orchestrator & JSON Parser (src/index.js)
           │
-          ├── [Utama]    → 9Router (OpenAI-compatible /v1/chat/completions) → LLM Provider
-          └── [Fallback] → Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct)
+          ├── [Prioritas Utama: 8s Timeout] → 9Router (/v1/chat/completions)
+          └── [Multi-Model Auto-Fallback]   → Cloudflare Workers AI
+                 ├── @cf/meta/llama-3.3-70b-instruct-fp8-fast
+                 ├── @cf/meta/llama-4-scout-17b-16e-instruct
+                 └── @cf/meta/llama-3.1-8b-instruct-fast
 ```
+
+---
 
 ## Struktur Proyek
 
 ```text
 ai-study-bot/
 ├── public/
-│   ├── index.html       # Antarmuka Web Chatbot
-│   ├── style.css        # Styling responsif
-│   └── app.js           # Logika chat, mode belajar, dan kalkulasi response time
+│   ├── index.html       # Antarmuka Web v2.0 & Modal Cloud Telemetry
+│   ├── style.css        # Desain responsif, kuis interaktif, & flashcard
+│   └── app.js           # Markdown renderer, kuis/flashcard interaktif, & CSV benchmark
 ├── src/
-│   └── index.js         # Backend Cloudflare Worker (/api/chat & /api/health)
+│   └── index.js         # Backend Cloudflare Worker v2.0 + Multi-Model Fallback
 ├── wrangler.jsonc       # Konfigurasi Cloudflare Workers & Workers AI binding
-├── package.json         # Metadata proyek & script Wrangler
+├── package.json         # Metadata proyek & script deploy Wrangler
 ├── .env.example         # Contoh variabel environment (tanpa kredensial asli)
-└── .gitignore           # Melindungi file rahasia agar tidak ikut ter-push ke GitHub
+└── .gitignore           # Melindungi file rahasia agar tidak ter-push ke GitHub
 ```
 
-## Cara Deploy ke Cloudflare Workers (Tanpa Perlu Install Node.js di Laptop)
-
-### 1. Upload ke GitHub
-```bash
-cd ai-study-bot
-git init
-git add .
-git commit -m "Initial commit: StudyBot AI Cloudflare Workers + 9Router"
-git branch -M main
-git remote add origin https://github.com/<username-kamu>/ai-study-bot.git
-git push -u origin main
-```
-
-### 2. Deploy lewat Cloudflare Dashboard
-1. Login ke [dash.cloudflare.com](https://dash.cloudflare.com).
-2. Buka menu **Workers & Pages** → klik **Create** → pilih tab **Workers** → **Import a repository**.
-3. Hubungkan akun GitHub dan pilih repository `ai-study-bot`.
-4. Biarkan pengaturan default (Cloudflare otomatis membaca `wrangler.jsonc`), lalu klik **Deploy**.
-5. Setelah selesai, aplikasi langsung online di URL `https://ai-study-bot.<subdomain-kamu>.workers.dev`.
-
-### 3. Menghubungkan ke 9Router (Opsional / Utama)
-1. Jalankan 9Router di cloud VM/container (misalnya Railway, Render, atau VPS Docker):
-   ```bash
-   docker run -d --name 9router -p 20128:20128 \
-     -v "$HOME/.9router:/app/data" -e DATA_DIR=/app/data \
-     decolua/9router:latest
-   ```
-   *(Atau ekspos dengan HTTPS menggunakan Cloudflare Tunnel)*.
-2. Di Cloudflare Dashboard → buka Worker `ai-study-bot` → **Settings** → **Variables and Secrets** → tambahkan:
-   - `ROUTER_BASE_URL` (Plaintext): URL HTTPS endpoint 9Router kamu (contoh: `https://9router.domainkamu.com`)
-   - `ROUTER_API_KEY` (**Secret**): API Key 9Router kamu
-   - `ROUTER_MODEL` (Plaintext): nama model atau `auto`
-3. Klik **Deploy** ulang. Jika `ROUTER_BASE_URL` belum diisi, bot tetap berjalan normal menggunakan **Cloudflare Workers AI**.
+---
 
 ## Keamanan
-- Tidak ada API key, password, atau token yang ditulis langsung (*hardcoded*) di dalam source code.
-- Seluruh kredensial disimpan menggunakan **Cloudflare Secrets / Environment Variables**.
-- Seluruh komunikasi pengguna menggunakan **HTTPS** otomatis dari Cloudflare Edge.
+- Tidak ada kredensial, password, atau API key yang ditulis langsung (*hardcoded*) di dalam kode sumber.
+- Token rahasia (`ROUTER_API_KEY`) disimpan menggunakan fitur terenkripsi **Cloudflare Secrets**.
+- Dilengkapi pembatasan metode HTTP, batas ukuran pesan (8.000 karakter), *AbortController timeout* (8 detik) pada gateway eksternal, dan sanitasi HTML (*XSS escaping*) pada sisi klien.
 
 ## Penulis
-- **Nama**: Gregorius Amori
-- **NIM**: (Isi NIM Kamu)
-- **Program Studi**: Sistem Informasi — Universitas Sari Mulia
+- **Nama:** Gregorius Amori
+- **Program Studi:** Sistem Informasi — Universitas Sari Mulia

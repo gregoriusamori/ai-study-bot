@@ -3,65 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyBot AI — Asisten Belajar &amp; Pembuat Kuis Otomatis</title>
+  <title>StudyBot AI v2.0 — Platform Belajar Cerdas &amp; Evaluasi Cloud</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div class="app-shell">
+    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <div class="logo">SB</div>
         <div>
-          <h1>StudyBot AI</h1>
-          <p class="subtitle">Asisten Belajar &amp; Pembuat Kuis Otomatis • Cloudflare Workers + 9Router</p>
+          <div class="title-row">
+            <h1>StudyBot AI</h1>
+            <span class="ver-badge">v2.0 Edge</span>
+          </div>
+          <p class="subtitle">Asisten Belajar, Kuis Interaktif &amp; Flashcard • Cloudflare Workers + 9Router</p>
         </div>
       </div>
-      <div class="status-pill" id="statusPill" title="Status koneksi backend cloud">
-        <span class="dot"></span>
-        <span id="statusText">Memeriksa cloud...</span>
+
+      <div class="top-actions">
+        <div class="status-pill" id="statusPill" title="Status koneksi Cloudflare Edge &amp; AI">
+          <span class="dot"></span>
+          <span id="statusText">Memeriksa cloud...</span>
+        </div>
+        <button class="action-btn" id="telemetryBtn" type="button" title="Buka panel metrik performa &amp; ekspor CSV">
+          📊 Telemetri (<span id="reqCountBadge">0</span>)
+        </button>
+        <button class="action-btn" id="exportMdBtn" type="button" title="Unduh riwayat belajar sebagai file Markdown">
+          📥 Catatan
+        </button>
       </div>
     </header>
 
-    <section class="mode-bar" aria-label="Pilih mode belajar">
-      <button class="mode-btn active" data-mode="tanya">Tanya Materi</button>
-      <button class="mode-btn" data-mode="ringkas">Ringkas Materi</button>
-      <button class="mode-btn" data-mode="kuis">Buat Kuis (5 Soal)</button>
-      <button class="clear-btn" id="clearBtn" title="Hapus riwayat percakapan">Reset Chat</button>
+    <!-- Mode & Cloud Model Controls -->
+    <section class="control-panel" aria-label="Pengaturan mode dan model AI">
+      <div class="mode-bar">
+        <button class="mode-btn active" data-mode="tanya" type="button">💬 Tanya Materi</button>
+        <button class="mode-btn" data-mode="ringkas" type="button">📝 Ringkas Materi</button>
+        <button class="mode-btn" data-mode="kuis" type="button">🎯 Kuis Interaktif</button>
+        <button class="mode-btn" data-mode="flashcard" type="button">🃏 Flashcard</button>
+        <button class="mode-btn" data-mode="studi_kasus" type="button">🔍 Bedah Kasus</button>
+      </div>
+
+      <div class="config-bar">
+        <label class="select-group">
+          <span>Kedalaman:</span>
+          <select id="levelSelect">
+            <option value="dasar">Dasar (Pemula)</option>
+            <option value="mahasiswa" selected>Mahasiswa (Akademik)</option>
+            <option value="mendalam">Mendalam (Riset/Jurnal)</option>
+          </select>
+        </label>
+
+        <label class="select-group">
+          <span>Routing / Model Cloud:</span>
+          <select id="modelSelect">
+            <option value="auto" selected>Auto (9Router → Workers AI Fallback)</option>
+            <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">Llama 3.3 70B FP8 Fast</option>
+            <option value="@cf/meta/llama-4-scout-17b-16e-instruct">Llama 4 Scout 17B MoE</option>
+            <option value="@cf/meta/llama-3.1-8b-instruct-fast">Llama 3.1 8B Fast</option>
+          </select>
+        </label>
+
+        <button class="clear-btn" id="clearBtn" type="button" title="Bersihkan sesi percakapan">🗑 Reset</button>
+      </div>
     </section>
 
+    <!-- Main Chat & Interactive Workspace -->
     <main class="chat-container" id="chatContainer">
       <div class="welcome-card" id="welcomeCard">
-        <h2>Halo! Mau belajar apa hari ini?</h2>
-        <p>Pilih mode di atas, lalu ketik pertanyaan atau tempel catatan kuliahmu. Setiap jawaban akan menampilkan <strong>provider AI</strong> dan <strong>response time (ms)</strong> untuk keperluan pengujian sistem.</p>
+        <h2>Selamat datang di StudyBot AI v2.0 👋</h2>
+        <p>
+          Platform pembelajaran berbasis <strong>Serverless Edge Cloud</strong> dengan dukungan <strong>Kuis Pilihan Ganda Interaktif</strong>, <strong>Kartu Hafalan (Flashcard)</strong>, peringkas catatan file <code>.txt/.md</code>, serta <strong>Panel Telemetri &amp; Benchmark Cloud</strong> untuk pengujian ilmiah.
+        </p>
+
         <div class="sample-grid">
-          <button class="sample-chip" data-mode="tanya" data-prompt="Jelaskan perbedaan IaaS, PaaS, dan SaaS dalam Cloud Computing beserta contohnya.">
-            Perbedaan IaaS, PaaS, dan SaaS
+          <button class="sample-chip" data-mode="tanya" data-prompt="Jelaskan perbedaan arsitektur Serverless Computing (FaaS/Edge Workers) dibandingkan Virtual Machine (IaaS) beserta studi kasusnya." type="button">
+            💬 Serverless vs Virtual Machine
           </button>
-          <button class="sample-chip" data-mode="ringkas" data-prompt="Ringkas materi ini: Cloud computing adalah model penyediaan sumber daya komputasi seperti server, penyimpanan, basis data, jaringan, dan perangkat lunak melalui internet dengan karakteristik on-demand self-service, broad network access, resource pooling, rapid elasticity, dan measured service.">
-            Ringkas 5 Karakteristik Cloud
+          <button class="sample-chip" data-mode="ringkas" data-prompt="Cloud computing menurut NIST SP 800-145 adalah model yang memungkinkan akses jaringan secara on-demand ke kumpulan sumber daya komputasi terkonfigurasi (jaringan, server, penyimpanan, aplikasi, dan layanan) yang dapat disediakan dengan cepat. Lima karakteristik esensialnya meliputi on-demand self-service, broad network access, resource pooling, rapid elasticity, dan measured service, dengan tiga model layanan utama IaaS, PaaS, dan SaaS." type="button">
+            📝 Ringkas Standar Cloud NIST
           </button>
-          <button class="sample-chip" data-mode="kuis" data-prompt="Buatkan kuis tentang konsep dasar Cloud Computing, Virtualisasi, dan Serverless.">
-            Buat Kuis Cloud Computing
+          <button class="sample-chip" data-mode="kuis" data-prompt="Arsitektur Cloud Computing, Serverless Edge, Keamanan API, dan Auto-Fallback System." type="button">
+            🎯 Coba Kuis Interaktif (5 Soal)
+          </button>
+          <button class="sample-chip" data-mode="flashcard" data-prompt="Konsep penting Cloud Computing: IaaS, PaaS, SaaS, Serverless, Edge PoP, dan Auto-Fallback." type="button">
+            🃏 Buat 6 Flashcard Hafalan
+          </button>
+          <button class="sample-chip" data-mode="studi_kasus" data-prompt="Sebuah kampus ingin membangun portal akademik yang selalu mengalami lonjakan trafik 20x lipat saat pengisian KRS hingga server down. Analisis solusi migrasi arsitektur cloud-nya." type="button">
+            🔍 Bedah Studi Kasus Lonjakan KRS
           </button>
         </div>
       </div>
     </main>
 
+    <!-- Input Composer -->
     <footer class="composer-wrap">
       <form class="composer" id="chatForm">
+        <label class="upload-btn" title="Impor materi dari file .txt atau .md">
+          📎 File
+          <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.js,.py" hidden />
+        </label>
         <textarea
           id="messageInput"
           rows="2"
-          placeholder="Ketik pertanyaan atau tempel materi kuliah di sini... (Enter untuk kirim, Shift+Enter baris baru)"
+          placeholder="Ketik topik, pertanyaan, atau tempel materi kuliah... (Enter kirim, Shift+Enter baris baru)"
           required
         ></textarea>
-        <button type="submit" id="sendBtn">Kirim</button>
+        <button type="submit" id="sendBtn">Kirim ➤</button>
       </form>
       <div class="metrics-bar">
-        <span>Mode aktif: <strong id="activeModeLabel">Tanya Materi</strong></span>
+        <span>Mode: <strong id="activeModeLabel">Tanya Materi</strong> • Edge: <strong id="edgeNodeLabel">-</strong></span>
         <span id="avgLatencyLabel">Rata-rata Response Time: -</span>
       </div>
     </footer>
+  </div>
+
+  <!-- Cloud Telemetry & Benchmark Modal -->
+  <div class="modal-backdrop hidden" id="telemetryModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>📊 Cloud Telemetry &amp; Benchmark Pengujian</h3>
+          <p class="modal-sub">Data performa real-time untuk evaluasi sistem &amp; artikel ilmiah Cloud Computing</p>
+        </div>
+        <button class="close-btn" id="closeModalBtn" type="button">✕</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Total Pengujian</span>
+          <strong class="stat-val" id="statTotal">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Rata-rata Latency</span>
+          <strong class="stat-val" id="statAvg">-</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Tercepat / Terlama</span>
+          <strong class="stat-val" id="statMinMax">-</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Auto-Fallback Aktif</span>
+          <strong class="stat-val" id="statFailover">0x</strong>
+        </div>
+      </div>
+
+      <div class="modal-toolbar">
+        <button class="bench-btn" id="runBenchmarkBtn" type="button">⚡ Jalankan Uji Otomatis (3 Mode)</button>
+        <button class="action-btn" id="exportCsvBtn" type="button">📥 Ekspor Tabel (.CSV)</button>
+        <button class="clear-btn" id="clearTelemetryBtn" type="button">Hapus Log</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="telemetry-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Waktu</th>
+              <th>Mode</th>
+              <th>Provider &amp; Model</th>
+              <th>Edge PoP</th>
+              <th>Est. Token</th>
+              <th>Response Time</th>
+            </tr>
+          </thead>
+          <tbody id="telemetryBody">
+            <tr>
+              <td colspan="7" class="empty-row">Belum ada data pengujian. Kirim pesan atau klik "Jalankan Uji Otomatis".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script src="/app.js"></script>
